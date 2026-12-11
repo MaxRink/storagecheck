@@ -3,6 +3,8 @@ package main
 import (
 	"context"
 	"encoding/json"
+	"fmt"
+	"io"
 	"net/http"
 	"os"
 	"strconv"
@@ -286,6 +288,13 @@ func parseCheckResources(value string) (corev1.ResourceRequirements, error) {
 	decoder := json.NewDecoder(strings.NewReader(value))
 	decoder.DisallowUnknownFields()
 	if err := decoder.Decode(&resources); err != nil {
+		return corev1.ResourceRequirements{}, err
+	}
+	var trailing any
+	if err := decoder.Decode(&trailing); err != io.EOF {
+		if err == nil {
+			return corev1.ResourceRequirements{}, fmt.Errorf("unexpected trailing JSON data")
+		}
 		return corev1.ResourceRequirements{}, err
 	}
 	return resources, nil

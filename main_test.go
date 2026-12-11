@@ -600,6 +600,16 @@ func TestParseCheckResources(t *testing.T) {
                         value:   `{"request":{"cpu":"10m"}}`,
                         wantErr: true,
                 },
+                {
+                        name:    "trailing JSON object",
+                        value:   `{} {"limits":{"memory":"64Mi"}}`,
+                        wantErr: true,
+                },
+                {
+                        name:    "trailing garbage",
+                        value:   `{"requests":{"cpu":"10m"}} trailing`,
+                        wantErr: true,
+                },
         }
 
         for _, tt := range tests {
